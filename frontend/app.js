@@ -116,7 +116,6 @@ function setupEventListeners() {
     if (expWDepth && expWVal) {
         expWDepth.addEventListener("input", (e) => {
             expWVal.textContent = e.target.value;
-            updateEstimatedTime();
         });
     }
 
@@ -125,28 +124,20 @@ function setupEventListeners() {
     if (expBDepth && expBVal) {
         expBDepth.addEventListener("input", (e) => {
             expBVal.textContent = e.target.value;
-            updateEstimatedTime();
         });
     }
 
     const expWAgent = document.getElementById("exp-white-agent");
     if (expWAgent) {
-        expWAgent.addEventListener("change", updateEstimatedTime);
+        expWAgent.addEventListener("change", toggleDepthSliders);
     }
 
     const expBAgent = document.getElementById("exp-black-agent");
     if (expBAgent) {
-        expBAgent.addEventListener("change", updateEstimatedTime);
+        expBAgent.addEventListener("change", toggleDepthSliders);
     }
 
-    const expNumGames = document.getElementById("exp-num-games");
-    if (expNumGames) {
-        expNumGames.addEventListener("input", updateEstimatedTime);
-        expNumGames.addEventListener("change", updateEstimatedTime);
-    }
-
-    // Initialize estimated time on load
-    updateEstimatedTime();
+    toggleDepthSliders();
 
     // Run Experiment button
     const btnRunExp = document.getElementById("btn-run-experiment");
@@ -588,35 +579,12 @@ function updateMoveHistory(history) {
 }
 
 // ============================================================================
-// Tournament / Testing Execution & Computation Time Estimation
+// Tournament / Testing Execution & Computation Time Tracking
 // ============================================================================
 
-/**
- * Heuristic lookup of average move time (in ms) by agent & search depth.
- * Minimax grows with b^d where b ~ 12-15 in Antichess.
- * Alpha-Beta grows with b^(d/2) in well-ordered trees.
- */
-function estimateMoveTimeMs(agent, depth) {
-    if (agent === "random") return 0.05;
-    if (agent === "greedy") return 0.1;
-    if (agent === "alphabeta") {
-        const lut = { 1: 0.1, 2: 1.0, 3: 15.0, 4: 45.0, 5: 180.0, 6: 800.0 };
-        return lut[depth] || 50.0;
-    }
-    if (agent === "minimax") {
-        // Exponential without pruning: d=3 ~150ms, d=4 ~2500ms, d=5 ~35000ms
-        const lut = { 1: 0.1, 2: 5.0, 3: 150.0, 4: 2500.0, 5: 35000.0, 6: 450000.0 };
-        return lut[depth] || 250.0;
-    }
-    return 10.0;
-}
-
-function updateEstimatedTime() {
+function toggleDepthSliders() {
     const agentWhite = document.getElementById("exp-white-agent")?.value || "minimax";
-    const depthWhite = parseInt(document.getElementById("exp-white-depth")?.value, 10) || 3;
     const agentBlack = document.getElementById("exp-black-agent")?.value || "alphabeta";
-    const depthBlack = parseInt(document.getElementById("exp-black-depth")?.value, 10) || 3;
-    const numGames = parseInt(document.getElementById("exp-num-games")?.value, 10) || 10;
 
     // Show/hide depth sliders if agent doesn't require depth
     const wDepthGroup = document.getElementById("exp-white-depth-group");
@@ -626,45 +594,6 @@ function updateEstimatedTime() {
     }
     if (bDepthGroup) {
         bDepthGroup.style.display = (agentBlack === "random" || agentBlack === "greedy") ? "none" : "block";
-    }
-
-    const tWhite = estimateMoveTimeMs(agentWhite, depthWhite);
-    const tBlack = estimateMoveTimeMs(agentBlack, depthBlack);
-
-    // Antichess matches average ~36 half-moves (18 per side)
-    const perGameMs = 18 * tWhite + 18 * tBlack + 15;
-    const totalSec = (perGameMs * numGames) / 1000;
-
-    const valEl = document.getElementById("estimate-time-val");
-    const noteEl = document.getElementById("estimate-time-note");
-    if (!valEl || !noteEl) return;
-
-    if (totalSec < 1) {
-        valEl.textContent = "< 1 second";
-        noteEl.textContent = "⚡ Instantaneous execution";
-        noteEl.style.color = "var(--accent)";
-    } else if (totalSec < 5) {
-        const lo = Math.max(1, Math.round(totalSec));
-        const hi = Math.max(2, Math.round(totalSec * 1.3));
-        valEl.textContent = `~${lo}–${hi} seconds`;
-        noteEl.textContent = "⚡ Very fast benchmark";
-        noteEl.style.color = "var(--accent)";
-    } else if (totalSec < 20) {
-        valEl.textContent = `~${Math.round(totalSec)}–${Math.round(totalSec * 1.3)} seconds`;
-        noteEl.textContent = "⚡ Fast benchmark";
-        noteEl.style.color = "var(--accent)";
-    } else if (totalSec < 60) {
-        valEl.textContent = `~${Math.round(totalSec)}–${Math.round(totalSec * 1.3)} seconds`;
-        noteEl.textContent = "⏳ Moderate computation";
-        noteEl.style.color = "#d97706";
-    } else if (totalSec < 300) {
-        valEl.textContent = `~${(totalSec / 60).toFixed(1)}–${((totalSec * 1.3) / 60).toFixed(1)} minutes`;
-        noteEl.textContent = "⚠️ Heavy computation (Minimax without pruning)";
-        noteEl.style.color = "#ea580c";
-    } else {
-        valEl.textContent = `> 5 minutes`;
-        noteEl.textContent = "🚨 Extremely heavy! Reduce depth or games";
-        noteEl.style.color = "#dc2626";
     }
 }
 

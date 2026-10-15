@@ -816,49 +816,6 @@ body {
     }
 }
 
-/* Time Estimate Box in Test Setup */
-.time-estimate-box {
-    background: #f8fafc;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-sm);
-    padding: 0.65rem 0.85rem;
-    margin-top: 0.75rem;
-    margin-bottom: 0.75rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-}
-
-.estimate-header {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    font-size: 0.75rem;
-    font-weight: 700;
-    color: var(--text-secondary);
-}
-
-.estimate-val-wrapper {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-}
-
-.estimate-val {
-    font-size: 0.95rem;
-    font-weight: 800;
-    color: var(--text-primary);
-    font-family: var(--font-mono);
-}
-
-.estimate-note {
-    font-size: 0.72rem;
-    font-weight: 600;
-    color: var(--accent);
-}
-
 .loading-timer-badge {
     display: inline-block;
     margin-top: 0.6rem;
