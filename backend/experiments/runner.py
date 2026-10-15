@@ -202,19 +202,19 @@ def run_all_experiments(num_games: int = 50, output_dir: str = None) -> List[Dic
     matchups = [
         ("random", "random", 1, 1),
         ("random", "greedy", 1, 1),
-        ("random", "minimax", 1, 4),
-        ("random", "alphabeta", 1, 5),
-        ("greedy", "minimax", 1, 4),
-        ("greedy", "alphabeta", 1, 5),
-        ("minimax", "alphabeta", 4, 5),
-        ("minimax", "alphabeta", 4, 4),  # Same-depth comparison
+        ("random", "minimax", 1, 3),
+        ("random", "alphabeta", 1, 4),
+        ("greedy", "minimax", 1, 3),
+        ("greedy", "alphabeta", 1, 4),
+        ("minimax", "alphabeta", 3, 4),
+        ("minimax", "alphabeta", 3, 3),  # Identical-depth comparison showing pruning power
     ]
 
     results = []
-    print(f"Starting {len(matchups)} experiment configurations ({num_games} games each)...")
+    print(f"Starting {len(matchups)} experiment configurations ({num_games} games each)...", flush=True)
 
     for w_name, b_name, d_w, d_b in matchups:
-        print(f"Running: {w_name}(d={d_w}) vs {b_name}(d={d_b}) [{num_games} games]...")
+        print(f"Running: {w_name}(d={d_w}) vs {b_name}(d={d_b}) [{num_games} games]...", flush=True)
         res = run_experiment(
             agent_white_name=w_name,
             agent_black_name=b_name,
@@ -223,7 +223,7 @@ def run_all_experiments(num_games: int = 50, output_dir: str = None) -> List[Dic
             depth_black=d_b,
         )
         results.append(res)
-        print(f"  -> Result: {w_name} won {res['white_wins']}, {b_name} won {res['black_wins']}, {res['draws']} draws")
+        print(f"  -> Result: {w_name} won {res['white_wins']}, {b_name} won {res['black_wins']}, {res['draws']} draws", flush=True)
 
     # Determine output folder
     if output_dir is None:
@@ -237,7 +237,7 @@ def run_all_experiments(num_games: int = 50, output_dir: str = None) -> List[Dic
     json_path = output_dir / "experiment_results.json"
     with open(json_path, "w", encoding="utf-8") as f:
         json.dump(results, f, indent=2)
-    print(f"Saved results to {json_path}")
+    print(f"Saved results to {json_path}", flush=True)
 
     # Save CSV
     csv_path = output_dir / "experiment_results.csv"
@@ -280,7 +280,7 @@ def run_all_experiments(num_games: int = 50, output_dir: str = None) -> List[Dic
                 r["black_stats"]["effective_branching_factor"],
                 r["black_stats"]["avg_pruning_cutoffs_per_move"],
             ])
-    print(f"Saved CSV summary to {csv_path}")
+    print(f"Saved CSV summary to {csv_path}", flush=True)
 
     return results
 
