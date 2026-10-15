@@ -1,0 +1,202 @@
+[
+  {
+    "agent_white": "random",
+    "agent_black": "random",
+    "depth_white": 1,
+    "depth_black": 1,
+    "total_games": 3,
+    "white_wins": 2,
+    "black_wins": 1,
+    "draws": 0,
+    "avg_game_length_moves": 72.33,
+    "white_stats": {
+      "avg_nodes_generated_per_move": 11.81,
+      "avg_nodes_expanded_per_move": 1.0,
+      "avg_pruning_cutoffs_per_move": 0.0,
+      "avg_execution_time_ms_per_move": 0.02,
+      "effective_branching_factor": 11.81
+    },
+    "black_stats": {
+      "avg_nodes_generated_per_move": 10.51,
+      "avg_nodes_expanded_per_move": 1.0,
+      "avg_pruning_cutoffs_per_move": 0.0,
+      "avg_execution_time_ms_per_move": 0.02,
+      "effective_branching_factor": 10.51
+    }
+  },
+  {
+    "agent_white": "random",
+    "agent_black": "greedy",
+    "depth_white": 1,
+    "depth_black": 1,
+    "total_games": 3,
+    "white_wins": 1,
+    "black_wins": 2,
+    "draws": 0,
+    "avg_game_length_moves": 50.0,
+    "white_stats": {
+      "avg_nodes_generated_per_move": 9.04,
+      "avg_nodes_expanded_per_move": 1.0,
+      "avg_pruning_cutoffs_per_move": 0.0,
+      "avg_execution_time_ms_per_move": 0.02,
+      "effective_branching_factor": 9.04
+    },
+    "black_stats": {
+      "avg_nodes_generated_per_move": 8.68,
+      "avg_nodes_expanded_per_move": 1.0,
+      "avg_pruning_cutoffs_per_move": 0.0,
+      "avg_execution_time_ms_per_move": 0.02,
+      "effective_branching_factor": 8.68
+    }
+  },
+  {
+    "agent_white": "random",
+    "agent_black": "minimax",
+    "depth_white": 1,
+    "depth_black": 3,
+    "total_games": 3,
+    "white_wins": 0,
+    "black_wins": 3,
+    "draws": 0,
+    "avg_game_length_moves": 36.33,
+    "white_stats": {
+      "avg_nodes_generated_per_move": 4.91,
+      "avg_nodes_expanded_per_move": 1.0,
+      "avg_pruning_cutoffs_per_move": 0.0,
+      "avg_execution_time_ms_per_move": 0.02,
+      "effective_branching_factor": 4.91
+    },
+    "black_stats": {
+      "avg_nodes_generated_per_move": 1839.81,
+      "avg_nodes_expanded_per_move": 141.32,
+      "avg_pruning_cutoffs_per_move": 0.0,
+      "avg_execution_time_ms_per_move": 162.62,
+      "effective_branching_factor": 13.02
+    }
+  },
+  {
+    "agent_white": "random",
+    "agent_black": "alphabeta",
+    "depth_white": 1,
+    "depth_black": 4,
+    "total_games": 3,
+    "white_wins": 0,
+    "black_wins": 3,
+    "draws": 0,
+    "avg_game_length_moves": 33.67,
+    "white_stats": {
+      "avg_nodes_generated_per_move": 3.17,
+      "avg_nodes_expanded_per_move": 1.0,
+      "avg_pruning_cutoffs_per_move": 0.0,
+      "avg_execution_time_ms_per_move": 0.01,
+      "effective_branching_factor": 3.17
+    },
+    "black_stats": {
+      "avg_nodes_generated_per_move": 577.76,
+      "avg_nodes_expanded_per_move": 167.57,
+      "avg_pruning_cutoffs_per_move": 129.96,
+      "avg_execution_time_ms_per_move": 42.13,
+      "effective_branching_factor": 3.45
+    }
+  },
+  {
+    "agent_white": "greedy",
+    "agent_black": "minimax",
+    "depth_white": 1,
+    "depth_black": 3,
+    "total_games": 3,
+    "white_wins": 0,
+    "black_wins": 3,
+    "draws": 0,
+    "avg_game_length_moves": 43.67,
+    "white_stats": {
+      "avg_nodes_generated_per_move": 8.0,
+      "avg_nodes_expanded_per_move": 1.0,
+      "avg_pruning_cutoffs_per_move": 0.0,
+      "avg_execution_time_ms_per_move": 0.02,
+      "effective_branching_factor": 8.0
+    },
+    "black_stats": {
+      "avg_nodes_generated_per_move": 1856.94,
+      "avg_nodes_expanded_per_move": 150.17,
+      "avg_pruning_cutoffs_per_move": 0.0,
+      "avg_execution_time_ms_per_move": 163.68,
+      "effective_branching_factor": 12.37
+    }
+  },
+  {
+    "agent_white": "greedy",
+    "agent_black": "alphabeta",
+    "depth_white": 1,
+    "depth_black": 4,
+    "total_games": 3,
+    "white_wins": 0,
+    "black_wins": 3,
+    "draws": 0,
+    "avg_game_length_moves": 41.0,
+    "white_stats": {
+      "avg_nodes_generated_per_move": 7.37,
+      "avg_nodes_expanded_per_move": 1.0,
+      "avg_pruning_cutoffs_per_move": 0.0,
+      "avg_execution_time_ms_per_move": 0.02,
+      "effective_branching_factor": 7.37
+    },
+    "black_stats": {
+      "avg_nodes_generated_per_move": 677.0,
+      "avg_nodes_expanded_per_move": 223.38,
+      "avg_pruning_cutoffs_per_move": 176.82,
+      "avg_execution_time_ms_per_move": 46.11,
+      "effective_branching_factor": 3.03
+    }
+  },
+  {
+    "agent_white": "minimax",
+    "agent_black": "alphabeta",
+    "depth_white": 3,
+    "depth_black": 4,
+    "total_games": 3,
+    "white_wins": 3,
+    "black_wins": 0,
+    "draws": 0,
+    "avg_game_length_moves": 54.67,
+    "white_stats": {
+      "avg_nodes_generated_per_move": 1060.32,
+      "avg_nodes_expanded_per_move": 82.96,
+      "avg_pruning_cutoffs_per_move": 0.0,
+      "avg_execution_time_ms_per_move": 103.85,
+      "effective_branching_factor": 12.78
+    },
+    "black_stats": {
+      "avg_nodes_generated_per_move": 506.65,
+      "avg_nodes_expanded_per_move": 187.54,
+      "avg_pruning_cutoffs_per_move": 156.1,
+      "avg_execution_time_ms_per_move": 34.0,
+      "effective_branching_factor": 2.7
+    }
+  },
+  {
+    "agent_white": "minimax",
+    "agent_black": "alphabeta",
+    "depth_white": 3,
+    "depth_black": 3,
+    "total_games": 3,
+    "white_wins": 3,
+    "black_wins": 0,
+    "draws": 0,
+    "avg_game_length_moves": 89.33,
+    "white_stats": {
+      "avg_nodes_generated_per_move": 1859.28,
+      "avg_nodes_expanded_per_move": 154.98,
+      "avg_pruning_cutoffs_per_move": 0.0,
+      "avg_execution_time_ms_per_move": 171.66,
+      "effective_branching_factor": 12.0
+    },
+    "black_stats": {
+      "avg_nodes_generated_per_move": 241.69,
+      "avg_nodes_expanded_per_move": 39.48,
+      "avg_pruning_cutoffs_per_move": 25.27,
+      "avg_execution_time_ms_per_move": 17.28,
+      "effective_branching_factor": 6.12
+    }
+  }
+]

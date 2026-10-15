@@ -19,10 +19,6 @@ env/
 Thumbs.db
 desktop.ini
 
-# Experiment results (regenerated)
-backend/experiments/results/*.csv
-backend/experiments/results/*.json
-
 # Distribution
 *.egg-info/
 dist/
