@@ -1,0 +1,29 @@
+# Byte-compiled / optimized
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Experiment results (regenerated)
+backend/experiments/results/*.csv
+backend/experiments/results/*.json
+
+# Distribution
+*.egg-info/
+dist/
+build/

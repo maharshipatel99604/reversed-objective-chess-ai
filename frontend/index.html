@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reversed-Objective Chess | Antichess AI</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts for clean typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Top Navigation and Branding -->
+    <header class="app-header">
+        <div class="header-container">
+            <div class="brand">
+                <span class="brand-icon">♟️</span>
+                <div>
+                    <h1 class="brand-title">Reversed-Objective Chess</h1>
+                    <p class="brand-subtitle">Antichess AI Project &bull; Lose All Your Pieces to Win</p>
+                </div>
+            </div>
+
+            <!-- Tab Switcher -->
+            <nav class="tab-navigation" aria-label="Main Navigation">
+                <button class="tab-button active" data-tab="play-section" id="tab-play-btn">
+                    <span class="tab-icon">🎮</span> Play vs AI
+                </button>
+                <button class="tab-button" data-tab="experiment-section" id="tab-exp-btn">
+                    <span class="tab-icon">🧪</span> Experiments
+                </button>
+                <button class="tab-button" data-tab="rules-section" id="tab-rules-btn">
+                    <span class="tab-icon">📜</span> Rules &amp; Info
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <!-- ========================================== -->
+        <!-- TAB 1: PLAY VS AI                          -->
+        <!-- ========================================== -->
+        <section id="play-section" class="tab-pane active" aria-labelledby="tab-play-btn">
+            <div class="play-layout">
+                
+                <!-- Left Column: Controls & Game Status -->
+                <aside class="sidebar sidebar-left">
+                    <!-- Game Configuration Card -->
+                    <div class="card setup-card">
+                        <div class="card-header">
+                            <h2 class="card-title">Game Setup</h2>
+                        </div>
+                        <div class="card-body">
+                            <form id="game-setup-form" onsubmit="return false;">
+                                <div class="form-group">
+                                    <label for="agent-select">AI Opponent:</label>
+                                    <select id="agent-select" class="form-control">
+                                        <option value="alphabeta" selected>Alpha-Beta Pruning (Optimal)</option>
+                                        <option value="minimax">Minimax Search</option>
+                                        <option value="greedy">Greedy (1-Ply Heuristic)</option>
+                                        <option value="random">Random Agent</option>
+                                    </select>
+                                    <small class="form-hint" id="agent-hint">Evaluates game tree with alpha-beta branch cutoffs</small>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="color-select">Play As:</label>
+                                    <select id="color-select" class="form-control">
+                                        <option value="white" selected>White (You move first)</option>
+                                        <option value="black">Black (AI moves first)</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group" id="depth-group">
+                                    <label for="depth-input">Search Depth: <span id="depth-val" class="highlight-val">3</span></label>
+                                    <input type="range" id="depth-input" class="range-slider" min="1" max="6" value="3">
+                                    <div class="slider-labels">
+                                        <span>1 (Fast)</span>
+                                        <span>3 (Balanced)</span>
+                                        <span>6 (Deep)</span>
+                                    </div>
+                                </div>
+
+                                <button type="button" id="btn-new-game" class="btn btn-primary btn-block">
+                                    <span class="btn-icon">⚡</span> Start New Game
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Game Status Card -->
+                    <div class="card status-card">
+                        <div class="card-header">
+                            <h2 class="card-title">Game Status</h2>
+                        </div>
+                        <div class="card-body">
+                            <!-- Turn / Thinking banner -->
+                            <div id="status-banner" class="status-banner banner-info">
+                                <span id="status-spinner" class="mini-spinner hidden"></span>
+                                <span id="status-message">Press "Start New Game" to begin</span>
+                            </div>
+
+                            <!-- Mandatory Capture Alert Badge -->
+                            <div id="capture-alert" class="alert-box alert-warning hidden">
+                                <span class="alert-icon">⚠️</span>
+                                <span class="alert-text">Mandatory Capture! You must take an opposing piece.</span>
+                            </div>
+
+                            <!-- Game Result Banner -->
+                            <div id="game-result-banner" class="result-banner hidden">
+                                <h3 id="result-title">Game Over</h3>
+                                <p id="result-desc"></p>
+                            </div>
+
+                            <!-- Current Game Info Pills -->
+                            <div class="game-meta-pills">
+                                <div class="meta-pill">
+                                    <span class="meta-label">Player:</span>
+                                    <span id="meta-player-color" class="meta-value">White</span>
+                                </div>
+                                <div class="meta-pill">
+                                    <span class="meta-label">Turn:</span>
+                                    <span id="meta-current-turn" class="meta-value">White</span>
+                                </div>
+                                <div class="meta-pill">
+                                    <span class="meta-label">Moves:</span>
+                                    <span id="meta-move-count" class="meta-value">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- Center Column: Interactive Chess Board -->
+                <div class="board-column">
+                    <div class="board-wrapper">
+                        <!-- Opponent / Top Player Info -->
+                        <div class="player-bar player-top" id="top-player-bar">
+                            <div class="player-info">
+                                <span class="player-avatar">🤖</span>
+                                <div>
+                                    <span class="player-name" id="top-player-name">AI Opponent</span>
+                                    <span class="player-badge" id="top-player-badge">Black</span>
+                                </div>
+                            </div>
+                            <div class="captured-tracker" id="top-captured"></div>
+                        </div>
+
+                        <!-- 8x8 Board Container with Coordinates -->
+                        <div class="board-outer-frame">
+                            <!-- Left rank coordinates (8 down to 1 or 1 up to 8) -->
+                            <div class="rank-labels" id="rank-labels-left"></div>
+
+                            <!-- Main 8x8 Grid -->
+                            <div id="chess-board" class="chess-board" role="grid" aria-label="Antichess Board">
+                                <!-- 64 square divs generated dynamically by JavaScript -->
+                            </div>
+
+                            <!-- Right rank coordinates -->
+                            <div class="rank-labels" id="rank-labels-right"></div>
+                        </div>
+
+                        <!-- Bottom file coordinates (a through h) -->
+                        <div class="file-labels" id="file-labels-bottom"></div>
+
+                        <!-- Human / Bottom Player Info -->
+                        <div class="player-bar player-bottom" id="bottom-player-bar">
+                            <div class="player-info">
+                                <span class="player-avatar">👤</span>
+                                <div>
+                                    <span class="player-name" id="bottom-player-name">Human Player</span>
+                                    <span class="player-badge" id="bottom-player-badge">White</span>
+                                </div>
+                            </div>
+                            <div class="captured-tracker" id="bottom-captured"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: AI Stats & Move History -->
+                <aside class="sidebar sidebar-right">
+                    <!-- AI Search Statistics Card -->
+                    <div class="card stats-card">
+                        <div class="card-header">
+                            <h2 class="card-title">AI Search Telemetry</h2>
+                            <span class="card-tag" id="ai-agent-tag">Alpha-Beta</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="stats-grid">
+                                <div class="stat-item">
+                                    <span class="stat-label">Execution Time</span>
+                                    <span class="stat-value" id="stat-time">-- ms</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">Search Depth</span>
+                                    <span class="stat-value" id="stat-depth">--</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">Nodes Generated</span>
+                                    <span class="stat-value" id="stat-nodes-gen">--</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">Nodes Expanded</span>
+                                    <span class="stat-value" id="stat-nodes-exp">--</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">Pruning Cutoffs</span>
+                                    <span class="stat-value highlight-accent" id="stat-pruning">--</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">Branching Factor</span>
+                                    <span class="stat-value" id="stat-branching">--</span>
+                                </div>
+                            </div>
+                            <p class="stats-footer-note" id="stats-note">Telemetry updates automatically after each AI move.</p>
+                        </div>
+                    </div>
+
+                    <!-- Move History Card -->
+                    <div class="card history-card">
+                        <div class="card-header">
+                            <h2 class="card-title">Move History</h2>
+                            <span class="history-count" id="history-count">0 moves</span>
+                        </div>
+                        <div class="card-body history-body">
+                            <div class="history-table-header">
+                                <span class="col-num">#</span>
+                                <span class="col-move">White</span>
+                                <span class="col-move">Black</span>
+                            </div>
+                            <div class="history-list" id="move-history-list">
+                                <div class="empty-history-text">No moves played yet</div>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 2: AI EXPERIMENTS (AGENT VS AGENT)     -->
+        <!-- ========================================== -->
+        <section id="experiment-section" class="tab-pane" aria-labelledby="tab-exp-btn">
+            <div class="experiment-container">
+                
+                <!-- Experiment Form Card -->
+                <div class="card experiment-form-card">
+                    <div class="card-header">
+                        <h2 class="card-title">Run Automated AI Tournament Experiments</h2>
+                        <p class="card-desc">Simulate head-to-head matches between search algorithms to evaluate win rates, node efficiency, and pruning power.</p>
+                    </div>
+                    <div class="card-body">
+                        <form id="experiment-form" onsubmit="return false;">
+                            <div class="experiment-grid">
+                                <!-- Agent White Setup -->
+                                <div class="exp-agent-col">
+                                    <h3 class="exp-col-title white-title">⚪ White Player (First Mover)</h3>
+                                    <div class="form-group">
+                                        <label for="exp-white-agent">Algorithm:</label>
+                                        <select id="exp-white-agent" class="form-control">
+                                            <option value="minimax" selected>Minimax</option>
+                                            <option value="alphabeta">Alpha-Beta Pruning</option>
+                                            <option value="greedy">Greedy Heuristic</option>
+                                            <option value="random">Random Mover</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group" id="exp-white-depth-group">
+                                        <label for="exp-white-depth">Search Depth: <span id="exp-white-depth-val" class="highlight-val">4</span></label>
+                                        <input type="range" id="exp-white-depth" class="range-slider" min="1" max="6" value="4">
+                                    </div>
+                                </div>
+
+                                <!-- Agent Black Setup -->
+                                <div class="exp-agent-col">
+                                    <h3 class="exp-col-title black-title">⚫ Black Player (Second Mover)</h3>
+                                    <div class="form-group">
+                                        <label for="exp-black-agent">Algorithm:</label>
+                                        <select id="exp-black-agent" class="form-control">
+                                            <option value="alphabeta" selected>Alpha-Beta Pruning</option>
+                                            <option value="minimax">Minimax</option>
+                                            <option value="greedy">Greedy Heuristic</option>
+                                            <option value="random">Random Mover</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group" id="exp-black-depth-group">
+                                        <label for="exp-black-depth">Search Depth: <span id="exp-black-depth-val" class="highlight-val">5</span></label>
+                                        <input type="range" id="exp-black-depth" class="range-slider" min="1" max="6" value="5">
+                                    </div>
+                                </div>
+
+                                <!-- General Tournament Parameters -->
+                                <div class="exp-agent-col exp-params-col">
+                                    <h3 class="exp-col-title">⚙️ Tournament Parameters</h3>
+                                    <div class="form-group">
+                                        <label for="exp-num-games">Number of Games:</label>
+                                        <input type="number" id="exp-num-games" class="form-control" min="1" max="500" value="20">
+                                        <small class="form-hint">Recommended: 10–50 games for fast results</small>
+                                    </div>
+                                    <div class="form-group exp-run-group">
+                                        <button type="button" id="btn-run-experiment" class="btn btn-accent btn-block btn-lg">
+                                            <span class="btn-icon">🚀</span> Launch Experiment
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Experiment Loading Banner -->
+                <div id="exp-loading-card" class="card exp-loading-card hidden">
+                    <div class="exp-spinner-container">
+                        <div class="exp-spinner"></div>
+                        <div class="exp-loading-text">
+                            <h3>Running AI Experiment Simulation...</h3>
+                            <p id="exp-loading-detail">Simulating games in backend engine. Please wait...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Latest Results Overview Cards -->
+                <div id="exp-summary-cards" class="exp-summary-row hidden">
+                    <div class="summary-card white-win-card">
+                        <span class="summary-icon">⚪</span>
+                        <div class="summary-content">
+                            <span class="summary-label" id="summary-white-label">White Wins</span>
+                            <span class="summary-number" id="summary-white-wins">0</span>
+                            <span class="summary-sub" id="summary-white-rate">0.0% win rate</span>
+                        </div>
+                    </div>
+
+                    <div class="summary-card black-win-card">
+                        <span class="summary-icon">⚫</span>
+                        <div class="summary-content">
+                            <span class="summary-label" id="summary-black-label">Black Wins</span>
+                            <span class="summary-number" id="summary-black-wins">0</span>
+                            <span class="summary-sub" id="summary-black-rate">0.0% win rate</span>
+                        </div>
+                    </div>
+
+                    <div class="summary-card draw-card">
+                        <span class="summary-icon">🤝</span>
+                        <div class="summary-content">
+                            <span class="summary-label">Draws</span>
+                            <span class="summary-number" id="summary-draws">0</span>
+                            <span class="summary-sub" id="summary-draw-rate">0.0% draw rate</span>
+                        </div>
+                    </div>
+
+                    <div class="summary-card length-card">
+                        <span class="summary-icon">⏱️</span>
+                        <div class="summary-content">
+                            <span class="summary-label">Avg Game Length</span>
+                            <span class="summary-number" id="summary-avg-length">0.0</span>
+                            <span class="summary-sub">moves per match</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detailed Results Table -->
+                <div class="card exp-table-card">
+                    <div class="card-header">
+                        <h2 class="card-title">Tournament Results History</h2>
+                        <button type="button" id="btn-clear-exp-history" class="btn btn-sm btn-outline">Clear History</button>
+                    </div>
+                    <div class="card-body table-responsive">
+                        <table class="exp-results-table" id="exp-results-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>White Agent (Depth)</th>
+                                    <th>Black Agent (Depth)</th>
+                                    <th>Games</th>
+                                    <th>White Wins</th>
+                                    <th>Black Wins</th>
+                                    <th>Draws</th>
+                                    <th>Avg Length</th>
+                                    <th>Efficiency / Additional Metrics</th>
+                                </tr>
+                            </thead>
+                            <tbody id="exp-results-tbody">
+                                <tr class="no-data-row">
+                                    <td colspan="9">No experiments run yet. Configure agents above and click "Launch Experiment".</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 3: RULES & VIVA DEFENSE GUIDE          -->
+        <!-- ========================================== -->
+        <section id="rules-section" class="tab-pane" aria-labelledby="tab-rules-btn">
+            <div class="rules-container">
+                <div class="card rules-hero-card">
+                    <div class="card-body">
+                        <h2>Reversed-Objective Chess (Antichess / Losing Chess)</h2>
+                        <p class="lead-text">
+                            Antichess is an official chess variant where normal victory conditions are inverted. The objective is to <strong>lose all your pieces</strong> or have no legal moves remaining.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="rules-grid">
+                    <div class="card rule-card">
+                        <div class="rule-icon">🎯</div>
+                        <h3>1. Winning Condition</h3>
+                        <p>The first player who loses all of their pieces <strong>wins the game</strong>. Alternatively, if a player is stalemated (has no legal moves left), that player also <strong>wins</strong> immediately.</p>
+                    </div>
+
+                    <div class="card rule-card">
+                        <div class="rule-icon">⚔️</div>
+                        <h3>2. Mandatory Captures</h3>
+                        <p>If you can capture an opponent's piece on your turn, <strong>you must capture</strong>. If multiple captures are possible, you may freely choose which capture to make, but you cannot make a non-capturing move.</p>
+                    </div>
+
+                    <div class="card rule-card">
+                        <div class="rule-icon">👑</div>
+                        <h3>3. King is an Ordinary Piece</h3>
+                        <p>There is <strong>no check and no checkmate</strong>. The King can be captured just like a pawn or knight. The game does not end when a King is taken — it continues until all pieces are lost.</p>
+                    </div>
+
+                    <div class="card rule-card">
+                        <div class="rule-icon">🚫</div>
+                        <h3>4. No Castling</h3>
+                        <p>Castling is completely prohibited in Antichess. Kings and Rooks move only according to their standard individual move geometry.</p>
+                    </div>
+
+                    <div class="card rule-card">
+                        <div class="rule-icon">⭐</div>
+                        <h3>5. Pawn King Promotion</h3>
+                        <p>Pawns reaching the 8th rank (or 1st rank for Black) can promote to a <strong>King</strong> in addition to Queen, Rook, Bishop, or Knight. Often promoting to a slower piece is strategically superior!</p>
+                    </div>
+
+                    <div class="card rule-card">
+                        <div class="rule-icon">🧠</div>
+                        <h3>6. AI Search Rationale (Viva)</h3>
+                        <p>Because captures are mandatory, game branching factor drops dramatically when captures exist. Alpha-Beta pruning achieves significant tree cutoffs, searching up to 2× deeper than standard Minimax within identical CPU time.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- PAWN PROMOTION MODAL                       -->
+    <!-- ========================================== -->
+    <div id="promotion-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="promo-title">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="promo-title">Promote Your Pawn</h3>
+                <p>Select which piece to promote into. (In Antichess, King promotion is legal!)</p>
+            </div>
+            <div class="promo-options" id="promo-options">
+                <button class="promo-choice-btn" data-piece="q" title="Queen">
+                    <span class="promo-piece-symbol" id="promo-sym-q">♕</span>
+                    <span class="promo-piece-name">Queen</span>
+                </button>
+                <button class="promo-choice-btn" data-piece="r" title="Rook">
+                    <span class="promo-piece-symbol" id="promo-sym-r">♖</span>
+                    <span class="promo-piece-name">Rook</span>
+                </button>
+                <button class="promo-choice-btn" data-piece="b" title="Bishop">
+                    <span class="promo-piece-symbol" id="promo-sym-b">♗</span>
+                    <span class="promo-piece-name">Bishop</span>
+                </button>
+                <button class="promo-choice-btn" data-piece="n" title="Knight">
+                    <span class="promo-piece-symbol" id="promo-sym-n">♘</span>
+                    <span class="promo-piece-name">Knight</span>
+                </button>
+                <button class="promo-choice-btn" data-piece="k" title="King">
+                    <span class="promo-piece-symbol" id="promo-sym-k">♔</span>
+                    <span class="promo-piece-name">King</span>
+                </button>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="btn-cancel-promo" class="btn btn-sm btn-outline">Cancel Move</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application JavaScript -->
+    <script src="app.js"></script>
+</body>
+</html>
