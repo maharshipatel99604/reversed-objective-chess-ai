@@ -28,7 +28,7 @@
                     <span class="tab-icon">🎮</span> Play vs AI
                 </button>
                 <button class="tab-button" data-tab="experiment-section" id="tab-exp-btn">
-                    <span class="tab-icon">🧪</span> Experiments
+                    <span class="tab-icon">🧪</span> Testing
                 </button>
                 <button class="tab-button" data-tab="rules-section" id="tab-rules-btn">
                     <span class="tab-icon">📜</span> Rules &amp; Info
@@ -201,16 +201,16 @@
         </section>
 
         <!-- ========================================== -->
-        <!-- TAB 2: AI EXPERIMENTS (AGENT VS AGENT)     -->
+        <!-- TAB 2: AI TESTING (AGENT VS AGENT)        -->
         <!-- ========================================== -->
         <section id="experiment-section" class="tab-pane" aria-labelledby="tab-exp-btn">
             <div class="experiment-container">
                 
-                <!-- Experiment Form Card -->
+                <!-- Testing Setup Form Card -->
                 <div class="card experiment-form-card">
                     <div class="card-header">
-                        <h2 class="card-title">Run Automated AI Tournament Experiments</h2>
-                        <p class="card-desc">Simulate head-to-head matches between search algorithms to evaluate win rates, node efficiency, and pruning power.</p>
+                        <h2 class="card-title">Automated AI Agent Testing &amp; Benchmarks</h2>
+                        <p class="card-desc">Simulate head-to-head test matches between search algorithms to evaluate win rates, computational speed, and pruning power.</p>
                     </div>
                     <div class="card-body">
                         <form id="experiment-form" onsubmit="return false;">
@@ -228,8 +228,8 @@
                                         </select>
                                     </div>
                                     <div class="form-group" id="exp-white-depth-group">
-                                        <label for="exp-white-depth">Search Depth: <span id="exp-white-depth-val" class="highlight-val">4</span></label>
-                                        <input type="range" id="exp-white-depth" class="range-slider" min="1" max="6" value="4">
+                                        <label for="exp-white-depth">Search Depth: <span id="exp-white-depth-val" class="highlight-val">3</span></label>
+                                        <input type="range" id="exp-white-depth" class="range-slider" min="1" max="6" value="3">
                                     </div>
                                 </div>
 
@@ -246,22 +246,35 @@
                                         </select>
                                     </div>
                                     <div class="form-group" id="exp-black-depth-group">
-                                        <label for="exp-black-depth">Search Depth: <span id="exp-black-depth-val" class="highlight-val">5</span></label>
-                                        <input type="range" id="exp-black-depth" class="range-slider" min="1" max="6" value="5">
+                                        <label for="exp-black-depth">Search Depth: <span id="exp-black-depth-val" class="highlight-val">3</span></label>
+                                        <input type="range" id="exp-black-depth" class="range-slider" min="1" max="6" value="3">
                                     </div>
                                 </div>
 
                                 <!-- General Tournament Parameters -->
                                 <div class="exp-agent-col exp-params-col">
-                                    <h3 class="exp-col-title">⚙️ Tournament Parameters</h3>
+                                    <h3 class="exp-col-title">⚙️ Test Parameters</h3>
                                     <div class="form-group">
                                         <label for="exp-num-games">Number of Games:</label>
-                                        <input type="number" id="exp-num-games" class="form-control" min="1" max="500" value="20">
-                                        <small class="form-hint">Recommended: 10–50 games for fast results</small>
+                                        <input type="number" id="exp-num-games" class="form-control" min="1" max="100" value="10">
+                                        <small class="form-hint">Recommended: 5–10 games</small>
                                     </div>
+
+                                    <!-- Dynamic Computation Time Estimate Box -->
+                                    <div class="time-estimate-box" id="time-estimate-box">
+                                        <div class="estimate-header">
+                                            <span class="estimate-icon">⏱️</span>
+                                            <span class="estimate-label">Estimated Test Time:</span>
+                                        </div>
+                                        <div class="estimate-val-wrapper">
+                                            <strong id="estimate-time-val" class="estimate-val">~5–10 seconds</strong>
+                                            <small id="estimate-time-note" class="estimate-note">⚡ Fast benchmark</small>
+                                        </div>
+                                    </div>
+
                                     <div class="form-group exp-run-group">
                                         <button type="button" id="btn-run-experiment" class="btn btn-accent btn-block btn-lg">
-                                            <span class="btn-icon">🚀</span> Launch Experiment
+                                            <span class="btn-icon">🚀</span> Launch Test
                                         </button>
                                     </div>
                                 </div>
@@ -270,18 +283,19 @@
                     </div>
                 </div>
 
-                <!-- Experiment Loading Banner -->
+                <!-- Testing Loading Banner -->
                 <div id="exp-loading-card" class="card exp-loading-card hidden">
                     <div class="exp-spinner-container">
                         <div class="exp-spinner"></div>
                         <div class="exp-loading-text">
-                            <h3>Running AI Experiment Simulation...</h3>
-                            <p id="exp-loading-detail">Simulating games in backend engine. Please wait...</p>
+                            <h3>Running AI Test Matches...</h3>
+                            <p id="exp-loading-detail">Simulating test games in backend engine. Please wait...</p>
+                            <div class="loading-timer-badge" id="loading-timer-badge">Elapsed: <span id="loading-timer-val">0.0s</span></div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Latest Results Overview Cards -->
+                <!-- Latest Results Overview Cards (5 cards including computation time) -->
                 <div id="exp-summary-cards" class="exp-summary-row hidden">
                     <div class="summary-card white-win-card">
                         <span class="summary-icon">⚪</span>
@@ -311,11 +325,20 @@
                     </div>
 
                     <div class="summary-card length-card">
+                        <span class="summary-icon">♟️</span>
+                        <div class="summary-content">
+                            <span class="summary-label">Avg Length</span>
+                            <span class="summary-number" id="summary-avg-length">0.0</span>
+                            <span class="summary-sub">moves / match</span>
+                        </div>
+                    </div>
+
+                    <div class="summary-card time-card">
                         <span class="summary-icon">⏱️</span>
                         <div class="summary-content">
-                            <span class="summary-label">Avg Game Length</span>
-                            <span class="summary-number" id="summary-avg-length">0.0</span>
-                            <span class="summary-sub">moves per match</span>
+                            <span class="summary-label">Computation Time</span>
+                            <span class="summary-number" id="summary-total-time">0.0s</span>
+                            <span class="summary-sub" id="summary-avg-time-move">0 ms / move</span>
                         </div>
                     </div>
                 </div>
@@ -323,7 +346,7 @@
                 <!-- Detailed Results Table -->
                 <div class="card exp-table-card">
                     <div class="card-header">
-                        <h2 class="card-title">Tournament Results History</h2>
+                        <h2 class="card-title">Test Results History</h2>
                         <button type="button" id="btn-clear-exp-history" class="btn btn-sm btn-outline">Clear History</button>
                     </div>
                     <div class="card-body table-responsive">
@@ -337,13 +360,14 @@
                                     <th>White Wins</th>
                                     <th>Black Wins</th>
                                     <th>Draws</th>
-                                    <th>Avg Length</th>
-                                    <th>Efficiency / Additional Metrics</th>
+                                    <th>Avg Moves</th>
+                                    <th>Computation Time</th>
+                                    <th>Efficiency / Nodes</th>
                                 </tr>
                             </thead>
                             <tbody id="exp-results-tbody">
                                 <tr class="no-data-row">
-                                    <td colspan="9">No experiments run yet. Configure agents above and click "Launch Experiment".</td>
+                                    <td colspan="10">No tests run yet. Configure test parameters above and click "Launch Test".</td>
                                 </tr>
                             </tbody>
                         </table>

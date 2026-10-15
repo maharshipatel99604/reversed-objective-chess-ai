@@ -799,9 +799,77 @@ body {
 
 .exp-summary-row {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1rem;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.85rem;
     margin-top: 1.5rem;
+}
+
+@media (max-width: 1200px) {
+    .exp-summary-row {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .exp-summary-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Time Estimate Box in Test Setup */
+.time-estimate-box {
+    background: #f8fafc;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    padding: 0.65rem 0.85rem;
+    margin-top: 0.75rem;
+    margin-bottom: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.estimate-header {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+}
+
+.estimate-val-wrapper {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.estimate-val {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+}
+
+.estimate-note {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--accent);
+}
+
+.loading-timer-badge {
+    display: inline-block;
+    margin-top: 0.6rem;
+    padding: 0.3rem 0.75rem;
+    background: #f0fdf4;
+    border: 1px solid rgba(129, 182, 76, 0.4);
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--accent);
 }
 
 .summary-card {

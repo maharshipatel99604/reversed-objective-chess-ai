@@ -110,18 +110,43 @@ function setupEventListeners() {
         });
     }
 
-    // Experiment Depth Sliders
+    // Experiment Depth Sliders & Agent Selectors
     const expWDepth = document.getElementById("exp-white-depth");
     const expWVal = document.getElementById("exp-white-depth-val");
     if (expWDepth && expWVal) {
-        expWDepth.addEventListener("input", (e) => (expWVal.textContent = e.target.value));
+        expWDepth.addEventListener("input", (e) => {
+            expWVal.textContent = e.target.value;
+            updateEstimatedTime();
+        });
     }
 
     const expBDepth = document.getElementById("exp-black-depth");
     const expBVal = document.getElementById("exp-black-depth-val");
     if (expBDepth && expBVal) {
-        expBDepth.addEventListener("input", (e) => (expBVal.textContent = e.target.value));
+        expBDepth.addEventListener("input", (e) => {
+            expBVal.textContent = e.target.value;
+            updateEstimatedTime();
+        });
     }
+
+    const expWAgent = document.getElementById("exp-white-agent");
+    if (expWAgent) {
+        expWAgent.addEventListener("change", updateEstimatedTime);
+    }
+
+    const expBAgent = document.getElementById("exp-black-agent");
+    if (expBAgent) {
+        expBAgent.addEventListener("change", updateEstimatedTime);
+    }
+
+    const expNumGames = document.getElementById("exp-num-games");
+    if (expNumGames) {
+        expNumGames.addEventListener("input", updateEstimatedTime);
+        expNumGames.addEventListener("change", updateEstimatedTime);
+    }
+
+    // Initialize estimated time on load
+    updateEstimatedTime();
 
     // Run Experiment button
     const btnRunExp = document.getElementById("btn-run-experiment");
@@ -563,23 +588,109 @@ function updateMoveHistory(history) {
 }
 
 // ============================================================================
-// Tournament / Experiment Execution
+// Tournament / Testing Execution & Computation Time Estimation
 // ============================================================================
+
+/**
+ * Heuristic lookup of average move time (in ms) by agent & search depth.
+ * Minimax grows with b^d where b ~ 12-15 in Antichess.
+ * Alpha-Beta grows with b^(d/2) in well-ordered trees.
+ */
+function estimateMoveTimeMs(agent, depth) {
+    if (agent === "random") return 0.05;
+    if (agent === "greedy") return 0.1;
+    if (agent === "alphabeta") {
+        const lut = { 1: 0.1, 2: 1.0, 3: 15.0, 4: 45.0, 5: 180.0, 6: 800.0 };
+        return lut[depth] || 50.0;
+    }
+    if (agent === "minimax") {
+        // Exponential without pruning: d=3 ~150ms, d=4 ~2500ms, d=5 ~35000ms
+        const lut = { 1: 0.1, 2: 5.0, 3: 150.0, 4: 2500.0, 5: 35000.0, 6: 450000.0 };
+        return lut[depth] || 250.0;
+    }
+    return 10.0;
+}
+
+function updateEstimatedTime() {
+    const agentWhite = document.getElementById("exp-white-agent")?.value || "minimax";
+    const depthWhite = parseInt(document.getElementById("exp-white-depth")?.value, 10) || 3;
+    const agentBlack = document.getElementById("exp-black-agent")?.value || "alphabeta";
+    const depthBlack = parseInt(document.getElementById("exp-black-depth")?.value, 10) || 3;
+    const numGames = parseInt(document.getElementById("exp-num-games")?.value, 10) || 10;
+
+    // Show/hide depth sliders if agent doesn't require depth
+    const wDepthGroup = document.getElementById("exp-white-depth-group");
+    const bDepthGroup = document.getElementById("exp-black-depth-group");
+    if (wDepthGroup) {
+        wDepthGroup.style.display = (agentWhite === "random" || agentWhite === "greedy") ? "none" : "block";
+    }
+    if (bDepthGroup) {
+        bDepthGroup.style.display = (agentBlack === "random" || agentBlack === "greedy") ? "none" : "block";
+    }
+
+    const tWhite = estimateMoveTimeMs(agentWhite, depthWhite);
+    const tBlack = estimateMoveTimeMs(agentBlack, depthBlack);
+
+    // Antichess matches average ~36 half-moves (18 per side)
+    const perGameMs = 18 * tWhite + 18 * tBlack + 15;
+    const totalSec = (perGameMs * numGames) / 1000;
+
+    const valEl = document.getElementById("estimate-time-val");
+    const noteEl = document.getElementById("estimate-time-note");
+    if (!valEl || !noteEl) return;
+
+    if (totalSec < 1) {
+        valEl.textContent = "< 1 second";
+        noteEl.textContent = "⚡ Instantaneous execution";
+        noteEl.style.color = "var(--accent)";
+    } else if (totalSec < 5) {
+        const lo = Math.max(1, Math.round(totalSec));
+        const hi = Math.max(2, Math.round(totalSec * 1.3));
+        valEl.textContent = `~${lo}–${hi} seconds`;
+        noteEl.textContent = "⚡ Very fast benchmark";
+        noteEl.style.color = "var(--accent)";
+    } else if (totalSec < 20) {
+        valEl.textContent = `~${Math.round(totalSec)}–${Math.round(totalSec * 1.3)} seconds`;
+        noteEl.textContent = "⚡ Fast benchmark";
+        noteEl.style.color = "var(--accent)";
+    } else if (totalSec < 60) {
+        valEl.textContent = `~${Math.round(totalSec)}–${Math.round(totalSec * 1.3)} seconds`;
+        noteEl.textContent = "⏳ Moderate computation";
+        noteEl.style.color = "#d97706";
+    } else if (totalSec < 300) {
+        valEl.textContent = `~${(totalSec / 60).toFixed(1)}–${((totalSec * 1.3) / 60).toFixed(1)} minutes`;
+        noteEl.textContent = "⚠️ Heavy computation (Minimax without pruning)";
+        noteEl.style.color = "#ea580c";
+    } else {
+        valEl.textContent = `> 5 minutes`;
+        noteEl.textContent = "🚨 Extremely heavy! Reduce depth or games";
+        noteEl.style.color = "#dc2626";
+    }
+}
 
 async function runExperiment() {
     const agentWhite = document.getElementById("exp-white-agent").value;
     const depthWhite = parseInt(document.getElementById("exp-white-depth").value, 10);
     const agentBlack = document.getElementById("exp-black-agent").value;
     const depthBlack = parseInt(document.getElementById("exp-black-depth").value, 10);
-    const numGames = parseInt(document.getElementById("exp-num-games").value, 10) || 20;
+    const numGames = parseInt(document.getElementById("exp-num-games").value, 10) || 10;
 
     const loadingCard = document.getElementById("exp-loading-card");
     const summaryRow = document.getElementById("exp-summary-cards");
     const detailP = document.getElementById("exp-loading-detail");
+    const timerVal = document.getElementById("loading-timer-val");
 
     if (loadingCard) loadingCard.classList.remove("hidden");
     if (summaryRow) summaryRow.classList.add("hidden");
-    if (detailP) detailP.textContent = `Simulating ${numGames} matches between ${agentWhite} and ${agentBlack}...`;
+    if (detailP) detailP.textContent = `Simulating ${numGames} matches: ${capitalize(agentWhite)} vs ${capitalize(agentBlack)}...`;
+    if (timerVal) timerVal.textContent = "0.0s";
+
+    const startTime = performance.now();
+    const timerInterval = setInterval(() => {
+        const elapsed = ((performance.now() - startTime) / 1000).toFixed(1);
+        const tv = document.getElementById("loading-timer-val");
+        if (tv) tv.textContent = `${elapsed}s`;
+    }, 100);
 
     try {
         const response = await fetch("/api/experiment/run", {
@@ -600,10 +711,12 @@ async function runExperiment() {
         }
 
         const result = await response.json();
+        result.elapsed_sec = ((performance.now() - startTime) / 1000).toFixed(1);
         displayExperimentResult(result);
     } catch (error) {
-        alert(`Experiment failed: ${error.message}`);
+        alert(`Test execution failed: ${error.message}`);
     } finally {
+        clearInterval(timerInterval);
         if (loadingCard) loadingCard.classList.add("hidden");
     }
 }
@@ -629,6 +742,14 @@ function displayExperimentResult(res) {
 
     document.getElementById("summary-avg-length").textContent = res.avg_game_length_moves;
 
+    // Computation Time Summary Card
+    const totalTimeEl = document.getElementById("summary-total-time");
+    if (totalTimeEl) totalTimeEl.textContent = `${res.elapsed_sec || 0.0}s`;
+
+    const avgMoveMs = ((res.white_stats.avg_execution_time_ms + res.black_stats.avg_execution_time_ms) / 2).toFixed(1);
+    const avgMoveEl = document.getElementById("summary-avg-time-move");
+    if (avgMoveEl) avgMoveEl.textContent = `${avgMoveMs} ms / move`;
+
     // Add to Table
     state.experimentHistory.unshift(res);
     renderExperimentTable();
@@ -641,7 +762,7 @@ function renderExperimentTable() {
     if (state.experimentHistory.length === 0) {
         tbody.innerHTML = `
             <tr class="no-data-row">
-                <td colspan="9">No experiments run yet. Configure agents above and click "Launch Experiment".</td>
+                <td colspan="10">No tests run yet. Configure test parameters above and click "Launch Test".</td>
             </tr>
         `;
         return;
@@ -650,8 +771,16 @@ function renderExperimentTable() {
     tbody.innerHTML = state.experimentHistory
         .map((r, idx) => {
             const effMetric = r.black_stats.avg_pruning_cutoffs_per_move > 0
-                ? `Pruning: ~${r.black_stats.avg_pruning_cutoffs_per_move}/move | BF: ${r.black_stats.effective_branching_factor}`
-                : `Avg Nodes: ~${r.white_stats.avg_nodes_generated_per_move}/move`;
+                ? `Pruning: ~${r.black_stats.avg_pruning_cutoffs_per_move}/mv | BF: ${r.black_stats.effective_branching_factor}`
+                : `Avg Nodes: ~${r.white_stats.avg_nodes_generated_per_move}/mv`;
+
+            const avgMoveMs = ((r.white_stats.avg_execution_time_ms + r.black_stats.avg_execution_time_ms) / 2).toFixed(1);
+            const timeCell = `
+                <div>
+                    <strong style="font-family: var(--font-mono); color: var(--accent); font-size: 0.95rem;">${r.elapsed_sec ? r.elapsed_sec + 's' : '--'}</strong>
+                    <small style="color: var(--text-muted); display: block; font-size: 0.72rem;">~${avgMoveMs} ms/move</small>
+                </div>
+            `;
 
             return `
                 <tr>
@@ -659,11 +788,12 @@ function renderExperimentTable() {
                     <td>${capitalize(r.agent_white)} (d=${r.depth_white})</td>
                     <td>${capitalize(r.agent_black)} (d=${r.depth_black})</td>
                     <td>${r.total_games}</td>
-                    <td style="color: #38bdf8; font-weight: 600;">${r.white_wins}</td>
-                    <td style="color: #f43f5e; font-weight: 600;">${r.black_wins}</td>
+                    <td style="color: #2563eb; font-weight: 700;">${r.white_wins}</td>
+                    <td style="color: #dc2626; font-weight: 700;">${r.black_wins}</td>
                     <td>${r.draws}</td>
                     <td>${r.avg_game_length_moves}</td>
-                    <td><small style="color: #94a3b8; font-family: var(--font-mono);">${effMetric}</small></td>
+                    <td>${timeCell}</td>
+                    <td><small style="color: var(--text-secondary); font-family: var(--font-mono);">${effMetric}</small></td>
                 </tr>
             `;
         })
@@ -681,3 +811,4 @@ function capitalize(str) {
     if (!str) return "";
     return str.charAt(0).toUpperCase() + str.slice(1);
 }
+
