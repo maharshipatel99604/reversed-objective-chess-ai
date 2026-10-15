@@ -512,24 +512,26 @@ body {
     pointer-events: none;
 }
 
-/* Piece Glyphs */
+/* Piece Images (SVG) - fill ~90% of the square like chess.com */
 .piece {
-    line-height: 1;
-    display: inline-block;
+    width: 90%;
+    height: 90%;
+    display: block;
+    pointer-events: none; /* clicks go to the square underneath */
+    user-select: none;
+    filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.25));
     transition: transform 0.1s ease;
-}
-
-.piece.white {
-    color: #ffffff;
-    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.75));
-}
-
-.piece.black {
-    color: #262421;
+    position: relative;
+    z-index: 1;
 }
 
 .square:hover .piece {
-    transform: scale(1.08);
+    transform: scale(1.06);
+}
+
+/* Capture ring should sit above the piece so it stays visible */
+.square.has-legal-capture::after {
+    z-index: 2;
 }
 
 /* ==========================================================================
@@ -749,9 +751,17 @@ body {
 }
 
 .promo-piece-symbol {
-    font-size: 2.2rem;
-    line-height: 1;
-    color: #262421;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.promo-piece-symbol img {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.25));
 }
 
 .promo-piece-name {

@@ -20,21 +20,15 @@ const state = {
     experimentHistory: [],
 };
 
-// Unicode Chess Glyphs
-const PIECE_GLYPHS = {
-    P: { symbol: "♙", color: "white" },
-    N: { symbol: "♘", color: "white" },
-    B: { symbol: "♗", color: "white" },
-    R: { symbol: "♖", color: "white" },
-    Q: { symbol: "♕", color: "white" },
-    K: { symbol: "♔", color: "white" },
-    p: { symbol: "♟", color: "black" },
-    n: { symbol: "♞", color: "black" },
-    b: { symbol: "♝", color: "black" },
-    r: { symbol: "♜", color: "black" },
-    q: { symbol: "♛", color: "black" },
-    k: { symbol: "♚", color: "black" },
-};
+// SVG piece images (Cburnett set, exported from python-chess into assets/pieces/).
+// File names follow the pattern: <color><PIECE>.svg, e.g. "wK.svg", "bN.svg".
+// FEN uses uppercase letters for White and lowercase for Black.
+function pieceImagePath(pieceChar) {
+    const color = pieceChar === pieceChar.toUpperCase() ? "w" : "b";
+    return `assets/pieces/${color}${pieceChar.toUpperCase()}.svg`;
+}
+
+const PIECE_NAMES = { p: "Pawn", n: "Knight", b: "Bishop", r: "Rook", q: "Queen", k: "King" };
 
 // ============================================================================
 // Initialization & Tab Navigation
@@ -233,13 +227,14 @@ function renderBoard() {
                 }
             }
 
-            // Render Piece
-            if (pieceChar && PIECE_GLYPHS[pieceChar]) {
-                const glyphInfo = PIECE_GLYPHS[pieceChar];
-                const pieceSpan = document.createElement("span");
-                pieceSpan.className = `piece ${glyphInfo.color}`;
-                pieceSpan.textContent = glyphInfo.symbol;
-                squareDiv.appendChild(pieceSpan);
+            // Render Piece as an SVG image
+            if (pieceChar) {
+                const pieceImg = document.createElement("img");
+                pieceImg.className = "piece";
+                pieceImg.src = pieceImagePath(pieceChar);
+                pieceImg.alt = PIECE_NAMES[pieceChar.toLowerCase()] || "";
+                pieceImg.draggable = false;
+                squareDiv.appendChild(pieceImg);
             }
 
             // Square Click Handler
@@ -330,6 +325,13 @@ function completePromotion(pieceCode) {
 }
 
 function showPromotionModal() {
+    // Show the promotion choices in the human player's own colour
+    ["q", "r", "b", "n", "k"].forEach((code) => {
+        const slot = document.getElementById(`promo-sym-${code}`);
+        if (!slot) return;
+        const pieceChar = state.humanColor === "white" ? code.toUpperCase() : code;
+        slot.innerHTML = `<img src="${pieceImagePath(pieceChar)}" alt="${PIECE_NAMES[code]}" draggable="false">`;
+    });
     const modal = document.getElementById("promotion-modal");
     if (modal) modal.classList.remove("hidden");
 }
