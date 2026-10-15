@@ -503,12 +503,19 @@ function showStatusMessage(msg, bannerClass = "banner-info") {
 }
 
 function updateTelemetry(stats) {
-    document.getElementById("stat-time").textContent = `${stats.execution_time_ms} ms`;
-    document.getElementById("stat-depth").textContent = stats.max_depth_reached || "--";
-    document.getElementById("stat-nodes-gen").textContent = (stats.nodes_generated || 0).toLocaleString();
-    document.getElementById("stat-nodes-exp").textContent = (stats.nodes_expanded || 0).toLocaleString();
-    document.getElementById("stat-pruning").textContent = (stats.pruning_count || 0).toLocaleString();
-    document.getElementById("stat-branching").textContent = stats.branching_factor ? stats.branching_factor.toFixed(2) : "0.00";
+    const timeEl = document.getElementById("stat-time");
+    if (!timeEl) return; // Telemetry card removed from UI
+    timeEl.textContent = `${stats.execution_time_ms} ms`;
+    const depthEl = document.getElementById("stat-depth");
+    if (depthEl) depthEl.textContent = stats.max_depth_reached || "--";
+    const nodesGenEl = document.getElementById("stat-nodes-gen");
+    if (nodesGenEl) nodesGenEl.textContent = (stats.nodes_generated || 0).toLocaleString();
+    const nodesExpEl = document.getElementById("stat-nodes-exp");
+    if (nodesExpEl) nodesExpEl.textContent = (stats.nodes_expanded || 0).toLocaleString();
+    const pruningEl = document.getElementById("stat-pruning");
+    if (pruningEl) pruningEl.textContent = (stats.pruning_count || 0).toLocaleString();
+    const branchingEl = document.getElementById("stat-branching");
+    if (branchingEl) branchingEl.textContent = stats.branching_factor ? stats.branching_factor.toFixed(2) : "0.00";
 }
 
 function updateAgentTag(agentName, depth) {

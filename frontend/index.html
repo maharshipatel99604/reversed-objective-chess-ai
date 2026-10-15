@@ -56,12 +56,10 @@
                                 <div class="form-group">
                                     <label for="agent-select">AI Opponent:</label>
                                     <select id="agent-select" class="form-control">
-                                        <option value="alphabeta" selected>Alpha-Beta Pruning (Optimal)</option>
-                                        <option value="minimax">Minimax Search</option>
-                                        <option value="greedy">Greedy (1-Ply Heuristic)</option>
-                                        <option value="random">Random Agent</option>
+                                        <option value="alphabeta" selected>Alpha-Beta Pruning (Smart &amp; Fast)</option>
+                                        <option value="minimax">Minimax Search (Classic)</option>
                                     </select>
-                                    <small class="form-hint" id="agent-hint">Evaluates game tree with alpha-beta branch cutoffs</small>
+                                    <small class="form-hint" id="agent-hint">Evaluates future moves and prunes bad branches</small>
                                 </div>
 
                                 <div class="form-group">
@@ -180,43 +178,6 @@
 
                 <!-- Right Column: AI Stats & Move History -->
                 <aside class="sidebar sidebar-right">
-                    <!-- AI Search Statistics Card -->
-                    <div class="card stats-card">
-                        <div class="card-header">
-                            <h2 class="card-title">AI Search Telemetry</h2>
-                            <span class="card-tag" id="ai-agent-tag">Alpha-Beta</span>
-                        </div>
-                        <div class="card-body">
-                            <div class="stats-grid">
-                                <div class="stat-item">
-                                    <span class="stat-label">Execution Time</span>
-                                    <span class="stat-value" id="stat-time">-- ms</span>
-                                </div>
-                                <div class="stat-item">
-                                    <span class="stat-label">Search Depth</span>
-                                    <span class="stat-value" id="stat-depth">--</span>
-                                </div>
-                                <div class="stat-item">
-                                    <span class="stat-label">Nodes Generated</span>
-                                    <span class="stat-value" id="stat-nodes-gen">--</span>
-                                </div>
-                                <div class="stat-item">
-                                    <span class="stat-label">Nodes Expanded</span>
-                                    <span class="stat-value" id="stat-nodes-exp">--</span>
-                                </div>
-                                <div class="stat-item">
-                                    <span class="stat-label">Pruning Cutoffs</span>
-                                    <span class="stat-value highlight-accent" id="stat-pruning">--</span>
-                                </div>
-                                <div class="stat-item">
-                                    <span class="stat-label">Branching Factor</span>
-                                    <span class="stat-value" id="stat-branching">--</span>
-                                </div>
-                            </div>
-                            <p class="stats-footer-note" id="stats-note">Telemetry updates automatically after each AI move.</p>
-                        </div>
-                    </div>
-
                     <!-- Move History Card -->
                     <div class="card history-card">
                         <div class="card-header">
@@ -393,54 +354,60 @@
         </section>
 
         <!-- ========================================== -->
-        <!-- TAB 3: RULES & VIVA DEFENSE GUIDE          -->
+        <!-- TAB 3: RULES & INFO (SIMPLE TERMS)         -->
         <!-- ========================================== -->
         <section id="rules-section" class="tab-pane" aria-labelledby="tab-rules-btn">
             <div class="rules-container">
                 <div class="card rules-hero-card">
                     <div class="card-body">
-                        <h2>Reversed-Objective Chess (Antichess / Losing Chess)</h2>
+                        <h2>How to Play Reversed-Objective Chess</h2>
                         <p class="lead-text">
-                            Antichess is an official chess variant where normal victory conditions are inverted. The objective is to <strong>lose all your pieces</strong> or have no legal moves remaining.
+                            Everything you know about chess is flipped upside down! Instead of trying to survive and checkmate, <strong>your goal is to give away all your pieces as fast as possible.</strong>
                         </p>
                     </div>
                 </div>
 
                 <div class="rules-grid">
                     <div class="card rule-card">
-                        <div class="rule-icon">🎯</div>
-                        <h3>1. Winning Condition</h3>
-                        <p>The first player who loses all of their pieces <strong>wins the game</strong>. Alternatively, if a player is stalemated (has no legal moves left), that player also <strong>wins</strong> immediately.</p>
+                        <div class="rule-icon">🏆</div>
+                        <h3>1. How to Win</h3>
+                        <p>The first player to <strong>lose all their pieces wins the game</strong>! If you have zero pieces remaining on the board, you immediately win.</p>
                     </div>
 
                     <div class="card rule-card">
-                        <div class="rule-icon">⚔️</div>
-                        <h3>2. Mandatory Captures</h3>
-                        <p>If you can capture an opponent's piece on your turn, <strong>you must capture</strong>. If multiple captures are possible, you may freely choose which capture to make, but you cannot make a non-capturing move.</p>
+                        <div class="rule-icon">⚡</div>
+                        <h3>2. Captures are Mandatory!</h3>
+                        <p>If you <em>can</em> capture any opponent piece on your turn, <strong>you MUST capture</strong>. You are not allowed to make a normal move if a capture is available. If you have multiple captures, you get to choose which one to make.</p>
                     </div>
 
                     <div class="card rule-card">
                         <div class="rule-icon">👑</div>
-                        <h3>3. King is an Ordinary Piece</h3>
-                        <p>There is <strong>no check and no checkmate</strong>. The King can be captured just like a pawn or knight. The game does not end when a King is taken — it continues until all pieces are lost.</p>
+                        <h3>3. The King is Just a Normal Piece</h3>
+                        <p>There is <strong>no check and no checkmate</strong>. You can capture the enemy King just like a pawn. Losing your King does not lose you the game — it actually helps you win!</p>
                     </div>
 
                     <div class="card rule-card">
                         <div class="rule-icon">🚫</div>
                         <h3>4. No Castling</h3>
-                        <p>Castling is completely prohibited in Antichess. Kings and Rooks move only according to their standard individual move geometry.</p>
+                        <p>Castling is completely disabled. Kings and rooks move normally one square or rank/file at a time.</p>
                     </div>
 
                     <div class="card rule-card">
-                        <div class="rule-icon">⭐</div>
-                        <h3>5. Pawn King Promotion</h3>
-                        <p>Pawns reaching the 8th rank (or 1st rank for Black) can promote to a <strong>King</strong> in addition to Queen, Rook, Bishop, or Knight. Often promoting to a slower piece is strategically superior!</p>
+                        <div class="rule-icon">♟️</div>
+                        <h3>5. You Can Promote to a King!</h3>
+                        <p>When your pawn reaches the other side, you can promote it to a <strong>King</strong>, Queen, Rook, Bishop, or Knight. Promoting to a slow piece like a King is often smart because it's harder for the opponent to force you to capture them!</p>
                     </div>
 
                     <div class="card rule-card">
-                        <div class="rule-icon">🧠</div>
-                        <h3>6. AI Search Rationale (Viva)</h3>
-                        <p>Because captures are mandatory, game branching factor drops dramatically when captures exist. Alpha-Beta pruning achieves significant tree cutoffs, searching up to 2× deeper than standard Minimax within identical CPU time.</p>
+                        <div class="rule-icon">🛑</div>
+                        <h3>6. Stalemate = You Win!</h3>
+                        <p>If it is your turn and you have pieces left but <strong>no legal moves to make</strong> (stalemate), you win the game immediately!</p>
+                    </div>
+
+                    <div class="card rule-card full-width-card">
+                        <div class="rule-icon">💡</div>
+                        <h3>Strategy Tip for Beginners</h3>
+                        <p>In normal chess, the Queen is the strongest piece. In reversed chess, <strong>the Queen is the most dangerous piece to keep</strong> because opponents can feed you one piece after another, forcing you into an inescapable chain of captures until you have too many pieces left!</p>
                     </div>
                 </div>
             </div>
