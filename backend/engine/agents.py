@@ -96,37 +96,68 @@ class GreedySacrificeAgent(BaseAgent):
         stats.nodes_expanded = 1
         stats.max_depth_reached = 1
 
+        my_color = board.turn
         # Check if legal moves are captures (in Antichess, if one is a capture, ALL are captures)
         captures = [m for m in legal_moves if board.is_capture(m)]
 
         if captures:
-            # We want to sacrifice our highest value piece
-            # Evaluate moving piece's value
+            # 1-step greedy capture: sacrifice our highest-value moving piece,
+            # breaking ties by immediate board evaluation after the move.
             best_moves = []
-            best_value = -1
+            best_score = (-INF, -INF)
 
             for move in captures:
                 piece = board.piece_at(move.from_square)
-                val = PIECE_VALUES.get(piece.piece_type, 1) if piece else 1
+                val = float(PIECE_VALUES.get(piece.piece_type, 1)) if piece else 1.0
 
                 # Prioritize promoting to King if promotion
                 if move.promotion == chess.KING:
                     val += 0.5
 
-                if val > best_value:
-                    best_value = val
+                board.push(move)
+                imm_eval = evaluate(board, perspective=my_color)
+                board.pop()
+
+                score_tuple = (val, imm_eval)
+                if score_tuple > best_score:
+                    best_score = score_tuple
                     best_moves = [move]
-                elif val == best_value:
+                elif score_tuple == best_score:
                     best_moves.append(move)
 
             chosen_move = random.choice(best_moves)
         else:
-            # Non-capture moves: if promotions exist, prefer King promotion
-            king_promotions = [m for m in legal_moves if m.promotion == chess.KING]
-            if king_promotions:
-                chosen_move = random.choice(king_promotions)
-            else:
-                chosen_move = random.choice(legal_moves)
+            # Non-capture moves: evaluate each legal move 1 step ahead (best immediate move at a time)
+            best_moves = []
+            best_score = -INF
+
+            for move in legal_moves:
+                score = 0.0
+                if move.promotion == chess.KING:
+                    score += 5.0
+
+                board.push(move)
+                opp_moves = list(board.legal_moves)
+                opp_captures = [m for m in opp_moves if board.is_capture(m)]
+                if opp_captures:
+                    max_sacrificed = 0
+                    for cap in opp_captures:
+                        victim = board.piece_at(cap.to_square)
+                        if victim:
+                            max_sacrificed = max(max_sacrificed, PIECE_VALUES.get(victim.piece_type, 1))
+                    score += max_sacrificed * 10.0
+
+                imm_eval = evaluate(board, perspective=my_color)
+                board.pop()
+
+                total_score = score + imm_eval
+                if total_score > best_score:
+                    best_score = total_score
+                    best_moves = [move]
+                elif total_score == best_score:
+                    best_moves.append(move)
+
+            chosen_move = random.choice(best_moves)
 
         stats.execution_time_ms = (time.perf_counter() - start_time) * 1000.0
         return chosen_move, stats

@@ -69,19 +69,26 @@ function setupEventListeners() {
         });
     }
 
-    // Agent dropdown hints
+    // Agent dropdown hints & depth slider toggle
     const agentSelect = document.getElementById("agent-select");
     const agentHint = document.getElementById("agent-hint");
-    if (agentSelect && agentHint) {
+    const depthGroup = document.getElementById("depth-group");
+    if (agentSelect) {
         const hints = {
             alphabeta: "Prunes irrelevant branches; searches deepest within same CPU time.",
             minimax: "Full game tree expansion without branch cutoffs.",
-            greedy: "Prioritizes moves sacrificing highest-value own material.",
+            greedy: "Only takes the single best move at a time (no deep lookahead).",
             random: "Picks uniformly at random among all legal moves.",
         };
-        agentSelect.addEventListener("change", (e) => {
-            agentHint.textContent = hints[e.target.value] || "";
-        });
+        const updatePlayAgentUI = () => {
+            const val = agentSelect.value;
+            if (agentHint) agentHint.textContent = hints[val] || "";
+            if (depthGroup) {
+                depthGroup.style.display = (val === "greedy" || val === "random") ? "none" : "block";
+            }
+        };
+        agentSelect.addEventListener("change", updatePlayAgentUI);
+        updatePlayAgentUI();
     }
 
     // New Game button
