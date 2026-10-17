@@ -691,7 +691,7 @@ function renderExperimentTable() {
     if (state.experimentHistory.length === 0) {
         tbody.innerHTML = `
             <tr class="no-data-row">
-                <td colspan="10">No tests run yet. Configure test parameters above and click "Launch Test".</td>
+                <td colspan="10"></td>
             </tr>
         `;
         return;

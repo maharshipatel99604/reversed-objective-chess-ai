@@ -210,7 +210,6 @@
                 <div class="card experiment-form-card">
                     <div class="card-header">
                         <h2 class="card-title">Automated AI Agent Testing &amp; Benchmarks</h2>
-                        <p class="card-desc">Simulate head-to-head test matches between search algorithms to evaluate win rates, computational speed, and pruning power.</p>
                     </div>
                     <div class="card-body">
                         <form id="experiment-form" onsubmit="return false;">
@@ -257,7 +256,6 @@
                                     <div class="form-group">
                                         <label for="exp-num-games">Number of Games:</label>
                                         <input type="number" id="exp-num-games" class="form-control" min="1" max="100" value="10">
-                                        <small class="form-hint">Recommended: 5–10 games</small>
                                     </div>
 
                                     <div class="form-group exp-run-group">
@@ -355,7 +353,7 @@
                             </thead>
                             <tbody id="exp-results-tbody">
                                 <tr class="no-data-row">
-                                    <td colspan="10">No tests run yet. Configure test parameters above and click "Launch Test".</td>
+                                    <td colspan="10"></td>
                                 </tr>
                             </tbody>
                         </table>
@@ -414,12 +412,6 @@
                         <div class="rule-icon">🛑</div>
                         <h3>6. Stalemate = You Win!</h3>
                         <p>If it is your turn and you have pieces left but <strong>no legal moves to make</strong> (stalemate), you win the game immediately!</p>
-                    </div>
-
-                    <div class="card rule-card full-width-card">
-                        <div class="rule-icon">💡</div>
-                        <h3>Strategy Tip for Beginners</h3>
-                        <p>In normal chess, the Queen is the strongest piece. In reversed chess, <strong>the Queen is the most dangerous piece to keep</strong> because opponents can feed you one piece after another, forcing you into an inescapable chain of captures until you have too many pieces left!</p>
                     </div>
                 </div>
             </div>
